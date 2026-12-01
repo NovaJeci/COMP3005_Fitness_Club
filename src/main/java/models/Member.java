@@ -3,6 +3,8 @@ package models;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "member", indexes = {
@@ -37,6 +39,12 @@ public class Member {
     @Column(name = "registered_at", nullable = false)
     private LocalDateTime registeredAt = LocalDateTime.now();
 
+    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<FitnessGoal> goals = new ArrayList<>();
+
+    @OneToMany(mappedBy = "member", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HealthMetric> metrics = new ArrayList<>();
+
     public Member() {}
 
     public Member(String firstName, String lastName, String email, LocalDate dateOfBirth) {
@@ -60,6 +68,8 @@ public class Member {
     public Gender getGender() { return gender; }
     public void setGender(Gender v) { this.gender = v; }
     public LocalDateTime getRegisteredAt() { return registeredAt; }
+    public List<FitnessGoal> getGoals() { return goals; }
+    public List<HealthMetric> getMetrics() { return metrics; }
 
     @Override
     public String toString() {

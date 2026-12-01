@@ -11,6 +11,8 @@
 
         <!-- Person A -->
         <mapping class="models.Member"/>
+        <mapping class="models.FitnessGoal"/>
+        <mapping class="models.HealthMetric"/>
 
         <!-- Person B -->
 
