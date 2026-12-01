@@ -147,4 +147,20 @@ public class MemberService {
                     type, type.getMin(), type.getMax(), type.getUnit()));
         }
     }
+
+    public Member getMember(Long memberId) {
+        return Tx.execute(session -> findMember(session, memberId));
+    }
+
+    public List<FitnessGoal> getActiveGoals(Long memberId) {
+        return Tx.execute(session -> {
+            findMember(session, memberId);
+            return session.createQuery(
+                            "from FitnessGoal g where g.member.id = :id and g.status = :s "
+                                    + "order by g.startDate desc, g.id desc", FitnessGoal.class)
+                    .setParameter("id", memberId)
+                    .setParameter("s", GoalStatus.ACTIVE)
+                    .getResultList();
+        });
+    }
 }

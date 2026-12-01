@@ -1,16 +1,22 @@
 package app;
 
-import models.*;
-import services.MemberService;
-import util.BusinessRuleException;
 import util.HibernateUtil;
 
-import java.time.LocalDate;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class Main {
+    // Keep a reference so the logging level is not garbage collected.
+    private static final Logger HIBERNATE_LOG = Logger.getLogger("org.hibernate");
+
     public static void main(String[] args) {
+        HIBERNATE_LOG.setLevel(Level.WARNING);   // hides the INFO lines
         Input in = new Input();
         try {
+            System.out.println("Connecting to the database, please wait...");
+            HibernateUtil.getSessionFactory();   // start Hibernate now, not mid-registration
+            System.out.println("Connected.");
+
             boolean running = true;
             while (running) {
                 System.out.println("\n=== Health and Fitness Club ===");
