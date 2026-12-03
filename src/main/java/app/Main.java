@@ -1,6 +1,7 @@
 package app;
 
 import util.HibernateUtil;
+import util.DbSetup;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -16,6 +17,12 @@ public class Main {
             System.out.println("Connecting to the database, please wait...");
             HibernateUtil.getSessionFactory();   // start Hibernate now, not mid-registration
             System.out.println("Connected.");
+
+            DbSetup.run();
+
+            System.out.println("Seeding Member data...");
+            DataSeeder.seedMemberData();
+            System.out.println("Member seed data complete.");
 
             boolean running = true;
             while (running) {

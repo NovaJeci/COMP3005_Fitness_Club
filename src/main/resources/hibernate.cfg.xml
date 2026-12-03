@@ -13,6 +13,7 @@
         <mapping class="models.Member"/>
         <mapping class="models.FitnessGoal"/>
         <mapping class="models.HealthMetric"/>
+        <mapping class="models.MemberDashboardRow"/>
 
         <!-- Person B -->
 
