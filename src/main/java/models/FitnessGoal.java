@@ -41,6 +41,12 @@ public class FitnessGoal {
         this.targetDate = targetDate;
     }
 
+    public FitnessGoal(Member member, MetricType metricType, double targetValue,
+                       LocalDate startDate, LocalDate targetDate) {
+        this(member, metricType, targetValue, targetDate);
+        this.startDate = startDate;
+    }
+
     public Long getId() { return id; }
     public Member getMember() { return member; }
     public void setMember(Member v) { this.member = v; }

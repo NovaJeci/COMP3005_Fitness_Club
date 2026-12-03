@@ -67,6 +67,7 @@ public class Member {
     public void setDateOfBirth(LocalDate v) { this.dateOfBirth = v; }
     public Gender getGender() { return gender; }
     public void setGender(Gender v) { this.gender = v; }
+    public void setRegisteredAt(LocalDateTime v) { this.registeredAt = v; }
     public LocalDateTime getRegisteredAt() { return registeredAt; }
     public List<FitnessGoal> getGoals() { return goals; }
     public List<HealthMetric> getMetrics() { return metrics; }

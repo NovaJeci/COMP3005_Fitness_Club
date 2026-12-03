@@ -1,6 +1,7 @@
 package app;
 
 import models.*;
+import services.DashboardService;
 import services.MemberService;
 import util.BusinessRuleException;
 
@@ -10,6 +11,7 @@ import java.util.List;
 public class MemberMenu {
     private final Input in;
     private final MemberService service = new MemberService();
+    private final DashboardService dashboard = new DashboardService();
 
     public MemberMenu(Input in) { this.in = in; }
 
@@ -75,7 +77,7 @@ public class MemberMenu {
                 case 3 -> attempt(() -> setGoal(memberId));
                 case 4 -> attempt(() -> logMetric(memberId));
                 case 5 -> attempt(() -> viewHistory(memberId));
-                case 6 -> System.out.println("Dashboard coming soon.");
+                case 6 -> attempt(() -> showDashboard(memberId));
                 case 0 -> { return; }
             }
         }
@@ -133,6 +135,29 @@ public class MemberMenu {
             return;
         }
         history.forEach(h -> System.out.println("  " + h));
+    }
+
+    // ---------- Dashboard (reads the member_dashboard_view through Hibernate) ----------
+    private void showDashboard(Long memberId) {
+        Member m = service.getMember(memberId);
+        System.out.println("\n=== Dashboard: " + m.getFirstName() + " " + m.getLastName() + " ===");
+        List<MemberDashboardRow> rows = dashboard.getDashboard(memberId);
+        if (rows.isEmpty()) {
+            System.out.println("No metrics or goals yet.");
+        }
+        for (MemberDashboardRow r : rows) {
+            String latest = r.getLatestValue() == null
+                    ? "no reading"
+                    : r.getLatestValue() + " " + r.getMetricType().getUnit()
+                      + " (" + r.getLatestRecordedAt().toLocalDate() + ")";
+            String goal = r.getTargetValue() == null
+                    ? "no active goal"
+                    : "goal " + r.getTargetValue()
+                      + (r.getTargetDate() == null ? "" : " by " + r.getTargetDate());
+            System.out.println("  " + r.getMetricType() + ": " + latest + " | " + goal);
+        }
+        System.out.println("  Classes attended: (added once GroupClass exists)");
+        System.out.println("  Upcoming sessions: (added once PTSession exists)");
     }
 
     // ---------- helpers ----------

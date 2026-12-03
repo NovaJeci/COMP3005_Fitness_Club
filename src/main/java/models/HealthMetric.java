@@ -38,6 +38,7 @@ public class HealthMetric {
     public Long getId() { return id; }
     public Member getMember() { return member; }
     public void setMember(Member v) { this.member = v; }
+    public void setRecordedAt(LocalDateTime v) { this.recordedAt = v; }
     public MetricType getMetricType() { return metricType; }
     public double getMetricValue() { return metricValue; }
     public LocalDateTime getRecordedAt() { return recordedAt; }
