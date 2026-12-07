@@ -23,6 +23,9 @@
         <mapping class="models.RoomBooking"/>
         <mapping class="models.Equipment"/>
         <mapping class="models.MaintenanceLog"/>
+        <mapping class="models.Invoice"/>
+        <mapping class="models.InvoiceLineItem"/>
+        <mapping class="models.Payment"/>
 
     </session-factory>
 </hibernate-configuration>
