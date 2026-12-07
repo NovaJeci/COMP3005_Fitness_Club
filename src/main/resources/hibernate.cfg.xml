@@ -18,6 +18,10 @@
         <!-- Person B -->
 
         <!-- Person C -->
+        <!-- Person C -->
+        <mapping class="models.Admin"/>
+        <mapping class="models.Room"/>
+        <mapping class="models.RoomBooking"/>
 
     </session-factory>
 </hibernate-configuration>
