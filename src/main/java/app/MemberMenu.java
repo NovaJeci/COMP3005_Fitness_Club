@@ -74,8 +74,9 @@ public class MemberMenu {
             System.out.println("6. Dashboard");
             System.out.println("7. Browse upcoming classes");
             System.out.println("8. Register for a class");
+            System.out.println("9. Personal training");
             System.out.println("0. Log out");
-            switch (in.choice("Choose: ", 0, 8)) {
+            switch (in.choice("Choose: ", 0, 9)) {
                 case 1 -> attempt(() -> viewProfile(memberId));
                 case 2 -> attempt(() -> updateProfile(memberId));
                 case 3 -> attempt(() -> setGoal(memberId));
@@ -83,6 +84,7 @@ public class MemberMenu {
                 case 5 -> attempt(() -> viewHistory(memberId));
                 case 6 -> attempt(() -> showDashboard(memberId));
                 case 7 -> attempt(() -> browseClasses());
+                case 9 -> new PTMenu(in).run(memberId);
                 case 8 -> attempt(() -> registerForClass(memberId));
                 case 0 -> { return; }
             }
