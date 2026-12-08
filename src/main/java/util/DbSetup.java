@@ -6,7 +6,23 @@ public class DbSetup {
     public static void run() {
         Tx.execute(session -> {
             session.createNativeMutationQuery(MEMBER_DASHBOARD_VIEW).executeUpdate();
-            // Person B adds the room_booking overlap trigger here.
+            session.createNativeMutationQuery("""
+                CREATE OR REPLACE FUNCTION prevent_room_overlap() RETURNS trigger AS $$
+                BEGIN
+                    IF NEW.status = 'SCHEDULED' THEN
+                        PERFORM id FROM room WHERE id = NEW.room_id FOR UPDATE;
+                        IF EXISTS (SELECT 1 FROM room_booking b WHERE b.room_id = NEW.room_id
+                            AND b.id IS DISTINCT FROM NEW.id AND b.status = 'SCHEDULED'
+                            AND b.start_time < NEW.end_time AND b.end_time > NEW.start_time) THEN
+                            RAISE EXCEPTION 'Room is already booked during this time';
+                        END IF;
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$ LANGUAGE plpgsql
+                """).executeUpdate();
+            session.createNativeMutationQuery("DROP TRIGGER IF EXISTS room_overlap_guard ON room_booking").executeUpdate();
+            session.createNativeMutationQuery("CREATE TRIGGER room_overlap_guard BEFORE INSERT OR UPDATE ON room_booking FOR EACH ROW EXECUTE FUNCTION prevent_room_overlap()").executeUpdate();
             // Person C adds the lower(name) index here.
             return null;
         });
