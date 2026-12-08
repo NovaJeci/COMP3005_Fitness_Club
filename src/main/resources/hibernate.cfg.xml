@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE hibernate-configuration PUBLIC
         "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
@@ -14,13 +15,20 @@
         <mapping class="models.FitnessGoal"/>
         <mapping class="models.HealthMetric"/>
         <mapping class="models.MemberDashboardRow"/>
-
         <mapping class="models.ClassRegistration"/>
 
         <!-- Person B -->
 
         <!-- Person C -->
         <mapping class="models.GroupClass"/>
+        <mapping class="models.Admin"/>
+        <mapping class="models.Room"/>
+        <mapping class="models.RoomBooking"/>
+        <mapping class="models.Equipment"/>
+        <mapping class="models.MaintenanceLog"/>
+        <mapping class="models.Invoice"/>
+        <mapping class="models.InvoiceLineItem"/>
+        <mapping class="models.Payment"/>
 
     </session-factory>
 </hibernate-configuration>
