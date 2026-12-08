@@ -14,12 +14,17 @@
         <mapping class="models.FitnessGoal"/>
         <mapping class="models.HealthMetric"/>
         <mapping class="models.MemberDashboardRow"/>
+        <mapping class="models.ClassRegistration"/>
 
         <mapping class="models.ClassRegistration"/>
 
         <!-- Person B -->
+        <mapping class="models.Trainer"/>
+        <mapping class="models.TrainerAvailability"/>
+        <mapping class="models.PTSession"/>
 
         <!-- Person C -->
+        <mapping class="models.GroupClass"/>
         <mapping class="models.Admin"/>
         <mapping class="models.Room"/>
         <mapping class="models.RoomBooking"/>
