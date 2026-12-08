@@ -15,9 +15,12 @@
         <mapping class="models.HealthMetric"/>
         <mapping class="models.MemberDashboardRow"/>
 
+        <mapping class="models.ClassRegistration"/>
+
         <!-- Person B -->
 
         <!-- Person C -->
+        <mapping class="models.GroupClass"/>
 
     </session-factory>
 </hibernate-configuration>

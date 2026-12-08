@@ -1,6 +1,7 @@
 package app;
 
 import models.*;
+import services.ClassRegistrationService;
 import services.DashboardService;
 import services.MemberService;
 import util.BusinessRuleException;
@@ -12,6 +13,7 @@ public class MemberMenu {
     private final Input in;
     private final MemberService service = new MemberService();
     private final DashboardService dashboard = new DashboardService();
+    private final ClassRegistrationService classService = new ClassRegistrationService();
 
     public MemberMenu(Input in) { this.in = in; }
 
@@ -70,14 +72,18 @@ public class MemberMenu {
             System.out.println("4. Log a health metric");
             System.out.println("5. View my health history");
             System.out.println("6. Dashboard");
+            System.out.println("7. Browse upcoming classes");
+            System.out.println("8. Register for a class");
             System.out.println("0. Log out");
-            switch (in.choice("Choose: ", 0, 6)) {
+            switch (in.choice("Choose: ", 0, 8)) {
                 case 1 -> attempt(() -> viewProfile(memberId));
                 case 2 -> attempt(() -> updateProfile(memberId));
                 case 3 -> attempt(() -> setGoal(memberId));
                 case 4 -> attempt(() -> logMetric(memberId));
                 case 5 -> attempt(() -> viewHistory(memberId));
                 case 6 -> attempt(() -> showDashboard(memberId));
+                case 7 -> attempt(() -> browseClasses());
+                case 8 -> attempt(() -> registerForClass(memberId));
                 case 0 -> { return; }
             }
         }
@@ -156,8 +162,34 @@ public class MemberMenu {
                       + (r.getTargetDate() == null ? "" : " by " + r.getTargetDate());
             System.out.println("  " + r.getMetricType() + ": " + latest + " | " + goal);
         }
-        System.out.println("  Classes attended: (added once GroupClass exists)");
-        System.out.println("  Upcoming sessions: (added once PTSession exists)");
+        System.out.println("  Classes attended: " + dashboard.getPastClassCount(memberId));
+        List<GroupClass> upcoming = dashboard.getUpcomingClasses(memberId);
+        System.out.println("  Upcoming classes: " + (upcoming.isEmpty() ? "none" : ""));
+        upcoming.forEach(c -> System.out.println("    " + c));
+        System.out.println("  Upcoming PT sessions: (added once PTSession exists)");
+    }
+
+    // ---------- Group classes ----------
+    private void browseClasses() {
+        List<Object[]> rows = classService.listUpcomingClasses();
+        System.out.println("\n-- Upcoming Classes --");
+        if (rows.isEmpty()) {
+            System.out.println("No upcoming classes.");
+            return;
+        }
+        for (Object[] r : rows) {
+            GroupClass c = (GroupClass) r[0];
+            System.out.println("  [" + c.getId() + "] " + c
+                    + "  (" + r[1] + "/" + c.getCapacity() + " spots taken)");
+        }
+    }
+
+    private void registerForClass(Long memberId) {
+        browseClasses();
+        int classId = in.choice("Class ID to join (0 to cancel): ", 0, 100000);
+        if (classId == 0) return;
+        classService.registerForClass(memberId, (long) classId);
+        System.out.println("You're registered!");
     }
 
     // ---------- helpers ----------

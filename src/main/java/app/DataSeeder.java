@@ -6,6 +6,8 @@ import models.HealthMetric;
 import models.Member;
 import models.MetricType;
 import util.Tx;
+import models.GroupClass;
+import models.ClassRegistration;
 
 import org.hibernate.Session;
 
@@ -149,5 +151,33 @@ public final class DataSeeder {
         // Member owns the cascade (CascadeType.ALL), so goals and metrics
         // are persisted along with it.
         session.persist(member);
+    }
+
+    public static void seedClassData() {
+        Tx.run(session -> {
+            Long n = session.createQuery("select count(c) from GroupClass c", Long.class).getSingleResult();
+            if (n > 0) return;
+            GroupClass yoga = new GroupClass("Morning Yoga",
+                    LocalDateTime.of(2026, 11, 20, 9, 0), LocalDateTime.of(2026, 11, 20, 10, 0), 10);
+            GroupClass hiit = new GroupClass("HIIT Blast",
+                    LocalDateTime.of(2026, 11, 27, 18, 0), LocalDateTime.of(2026, 11, 27, 19, 0), 10);
+            GroupClass spin = new GroupClass("Spin Class",
+                    LocalDateTime.of(2026, 12, 10, 18, 0), LocalDateTime.of(2026, 12, 10, 19, 0), 2); // tiny, to demo "full"
+            GroupClass pilates = new GroupClass("Pilates",
+                    LocalDateTime.of(2026, 12, 12, 10, 0), LocalDateTime.of(2026, 12, 12, 11, 0), 12);
+            List.of(yoga, hiit, spin, pilates).forEach(session::persist);
+
+            register(session, "aisha.khan@example.com", yoga);
+            register(session, "daniel.chen@example.com", yoga);
+            register(session, "daniel.chen@example.com", hiit);
+            register(session, "maya.patel@example.com", spin);
+            register(session, "ethan.wilson@example.com", spin);   // Spin is now full
+        });
+    }
+
+    private static void register(Session session, String email, GroupClass c) {
+        Member m = session.createQuery("from Member m where m.email = :e", Member.class)
+                .setParameter("e", email).uniqueResult();
+        if (m != null) session.persist(new ClassRegistration(m, c));
     }
 }
