@@ -8,6 +8,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import services.RoomBookingService;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 public class AdminMenu {
 
@@ -17,6 +20,9 @@ public class AdminMenu {
 
     private final BillingService billing =
             new BillingService();
+
+    private final RoomBookingService roomBooking =
+            new RoomBookingService();
 
     public AdminMenu(Input in) {
         this.in = in;
@@ -55,16 +61,19 @@ public class AdminMenu {
             System.out.println("\n=== Admin Menu ===");
             System.out.println("1. Equipment Maintenance");
             System.out.println("2. Billing and Payments");
+            System.out.println("3. Room Booking");
             System.out.println("0. Return to Main Menu");
 
-            int choice = in.choice("Choose: ", 0, 2);
+            int choice = in.choice("Choose: ", 0, 3);
 
             switch (choice) {
                 case 1 -> maintenanceMenu(adminId);
                 case 2 -> billingMenu(adminId);
+                case 3 -> roomBookingMenu();
                 case 0 -> running = false;
             }
         }
+
 
     }
 
@@ -371,5 +380,151 @@ public class AdminMenu {
                     "Please enter a valid monetary amount.");
         }
     }
+
+
+    private void roomBookingMenu() {
+
+        boolean running = true;
+
+        while (running) {
+
+            System.out.println("\n=== Room Booking ===");
+            System.out.println("1. View All Rooms");
+            System.out.println("2. Check Room Availability");
+            System.out.println("3. Create Room Booking");
+            System.out.println("4. View All Bookings");
+            System.out.println("5. Cancel Room Booking");
+            System.out.println("0. Back");
+
+            int choice = in.choice("Choose: ", 0, 5);
+
+            try {
+
+                switch (choice) {
+
+                    case 1 -> showRooms();
+
+                    case 2 -> checkRoomAvailability();
+
+                    case 3 -> createRoomBooking();
+
+                    case 4 -> showRoomBookings();
+
+                    case 5 -> {
+                        showRoomBookings();
+
+                        Long bookingId =
+                                readId("Booking ID: ");
+
+                        roomBooking.cancelBooking(bookingId);
+
+                        System.out.println(
+                                "Room booking cancelled successfully.");
+                    }
+
+                    case 0 -> running = false;
+                }
+
+            } catch (BusinessRuleException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+
+    private void showRooms() {
+
+        System.out.println("\n--- Available Facilities ---");
+
+        List<Room> rooms = roomBooking.getRooms();
+
+        if (rooms.isEmpty()) {
+            System.out.println("No rooms found.");
+            return;
+        }
+
+        rooms.forEach(System.out::println);
+    }
+
+    private void checkRoomAvailability() {
+
+        LocalDateTime start =
+                readDateTime("Start time (yyyy-mm-dd HH:mm): ");
+
+        LocalDateTime end =
+                readDateTime("End time (yyyy-mm-dd HH:mm): ");
+
+        List<Room> available =
+                roomBooking.getAvailableRooms(start, end);
+
+        System.out.println("\n--- Available Rooms ---");
+
+        if (available.isEmpty()) {
+            System.out.println(
+                    "No rooms available during this time.");
+            return;
+        }
+
+        available.forEach(System.out::println);
+    }
+
+    private void createRoomBooking() {
+
+        showRooms();
+
+        Long roomId = readId("Room ID: ");
+
+        LocalDateTime start =
+                readDateTime("Start time (yyyy-mm-dd HH:mm): ");
+
+        LocalDateTime end =
+                readDateTime("End time (yyyy-mm-dd HH:mm): ");
+
+        RoomBooking booking =
+                roomBooking.createBooking(roomId, start, end);
+
+        System.out.println("Room booked successfully!");
+        System.out.println("Booking ID: " + booking.getId());
+        System.out.println("Start time: " + booking.getStartTime());
+        System.out.println("End time: " + booking.getEndTime());
+        System.out.println("Status: " + booking.getStatus());
+    }
+
+    private void showRoomBookings() {
+
+        System.out.println("\n--- Room Booking History ---");
+
+        List<RoomBooking> bookings = roomBooking.getBookings();
+
+        if (bookings.isEmpty()) {
+            System.out.println("No room bookings found.");
+            return;
+        }
+
+        bookings.forEach(b ->
+                System.out.println(
+                        "Booking ID: " + b.getId()
+                                + ", Room: " + b.getRoom().getName()
+                                + ", Start: " + b.getStartTime()
+                                + ", End: " + b.getEndTime()
+                                + ", Status: " + b.getStatus()));
+    }
+
+    private LocalDateTime readDateTime(String prompt) {
+
+        while (true) {
+
+            try {
+                return LocalDateTime.parse(
+                        in.text(prompt).replace(' ', 'T'));
+
+            } catch (DateTimeParseException e) {
+
+                System.out.println(
+                        "Use yyyy-mm-dd HH:mm, "
+                                + "for example 2026-12-10 10:00.");
+            }
+        }
+    }
+
 
 }
