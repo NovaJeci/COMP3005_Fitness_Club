@@ -7,6 +7,9 @@ import java.util.List;
 import models.GroupClass;
 import java.time.LocalDateTime;
 
+import models.PTSession;
+import models.BookingStatus;
+
 public class DashboardService {
 
     public List<MemberDashboardRow> getDashboard(Long memberId) {
@@ -32,5 +35,21 @@ public class DashboardService {
                                 + "order by r.groupClass.startTime", GroupClass.class)
                 .setParameter("id", memberId).setParameter("now", LocalDateTime.now())
                 .getResultList());
+    }
+
+    public List<String> getUpcomingPtSessions(Long memberId) {
+        return Tx.execute(session -> session.createQuery(
+                        "select p from PTSession p join fetch p.trainer join fetch p.roomBooking b join fetch b.room "
+                                + "where p.member.id = :id and p.status = :st and b.status = :st and b.startTime > :now "
+                                + "order by b.startTime", PTSession.class)
+                .setParameter("id", memberId)
+                .setParameter("st", BookingStatus.SCHEDULED)
+                .setParameter("now", LocalDateTime.now())
+                .getResultList().stream()
+                .map(p -> "PT #" + p.getId() + " with " + p.getTrainer().getFirstName()
+                        + " | " + p.getRoomBooking().getRoom().getName()
+                        + " | " + p.getRoomBooking().getStartTime()
+                        + " - " + p.getRoomBooking().getEndTime())
+                .toList());
     }
 }
