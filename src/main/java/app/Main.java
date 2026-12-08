@@ -20,9 +20,10 @@ public class Main {
 
             DbSetup.run();
 
-            System.out.println("Seeding Member data...");
+            System.out.println("Seeding data...");
             DataSeeder.seedMemberData();
-            System.out.println("Member seed data complete.");
+            DataSeeder.seedClassData();
+            System.out.println("Seed data complete.");
 
             boolean running = true;
             while (running) {
