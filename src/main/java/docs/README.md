@@ -7,7 +7,7 @@ A console-based database application for managing a fitness club. The system use
 **Team:** Prisha Jecintho Vijayakumar (Person A), Harnoor Kamboj (Person B), Siffat Rattan (Person C)
 
 ## Demo video
-
+- Playlist Link: https://www.youtube.com/playlist?list=PLGLYcznx3iB0
 - Part 1: [https://youtu.be/6zjsC-VcVq4](https://youtu.be/6zjsC-VcVq4)
 - Part 2: https://youtu.be/kfnrNW57b-4
 - Part 3: https://youtu.be/A58ouyANUTU
