@@ -1,11 +1,15 @@
 package services;
+
 import models.*;
 import util.*;
 import org.hibernate.Session;
 import jakarta.persistence.LockModeType;
+
 import java.time.*;
 import java.util.*;
+
 import static services.TrainerService.require;
+
 public class PTService {
  static List<PTSession> sessions(Session s,Long id,boolean trainer){return s.createQuery("from PTSession p join fetch p.member join fetch p.trainer join fetch p.roomBooking b join fetch b.room where p."+(trainer?"trainer":"member")+".id=:id order by b.startTime",PTSession.class).setParameter("id",id).list();}
  static String describe(PTSession p){var b=p.getRoomBooking();return "PT #"+p.getId()+" | "+p.getMember().getFirstName()+" "+p.getMember().getLastName()+" | "+p.getTrainer().getFirstName()+" | "+b.getRoom().getName()+" | "+b.getStartTime()+" - "+b.getEndTime()+" | "+(b.getStatus()==BookingStatus.CANCELLED?b.getStatus():p.getStatus());}

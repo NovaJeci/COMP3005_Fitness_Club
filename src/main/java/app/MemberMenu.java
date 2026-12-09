@@ -15,7 +15,9 @@ public class MemberMenu {
     private final DashboardService dashboard = new DashboardService();
     private final ClassRegistrationService classService = new ClassRegistrationService();
 
-    public MemberMenu(Input in) { this.in = in; }
+    public MemberMenu(Input in) {
+        this.in = in;
+    }
 
     // ---------- Entry: register or log in ----------
     public void run() {
@@ -86,7 +88,9 @@ public class MemberMenu {
                 case 7 -> attempt(() -> browseClasses());
                 case 9 -> new PTMenu(in).run(memberId);
                 case 8 -> attempt(() -> registerForClass(memberId));
-                case 0 -> { return; }
+                case 0 -> {
+                    return;
+                }
             }
         }
     }
@@ -157,11 +161,11 @@ public class MemberMenu {
             String latest = r.getLatestValue() == null
                     ? "no reading"
                     : r.getLatestValue() + " " + r.getMetricType().getUnit()
-                      + " (" + r.getLatestRecordedAt().toLocalDate() + ")";
+                    + " (" + r.getLatestRecordedAt().toLocalDate() + ")";
             String goal = r.getTargetValue() == null
                     ? "no active goal"
                     : "goal " + r.getTargetValue()
-                      + (r.getTargetDate() == null ? "" : " by " + r.getTargetDate());
+                    + (r.getTargetDate() == null ? "" : " by " + r.getTargetDate());
             System.out.println("  " + r.getMetricType() + ": " + latest + " | " + goal);
         }
         System.out.println("  Classes attended: " + dashboard.getPastClassCount(memberId));

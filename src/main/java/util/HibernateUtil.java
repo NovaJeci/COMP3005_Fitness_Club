@@ -2,6 +2,7 @@ package util;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Properties;
@@ -9,7 +10,8 @@ import java.util.Properties;
 public final class HibernateUtil {
     private static final SessionFactory SESSION_FACTORY = build();
 
-    private HibernateUtil() {}
+    private HibernateUtil() {
+    }
 
     private static SessionFactory build() {
         Properties db = new Properties();
@@ -26,7 +28,11 @@ public final class HibernateUtil {
         return cfg.buildSessionFactory();
     }
 
-    public static SessionFactory getSessionFactory() { return SESSION_FACTORY; }
+    public static SessionFactory getSessionFactory() {
+        return SESSION_FACTORY;
+    }
 
-    public static void shutdown() { SESSION_FACTORY.close(); }
+    public static void shutdown() {
+        SESSION_FACTORY.close();
+    }
 }

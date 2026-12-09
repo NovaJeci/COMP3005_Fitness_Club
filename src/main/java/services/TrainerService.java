@@ -1,10 +1,13 @@
 package services;
+
 import models.*;
 import util.*;
 import org.hibernate.Session;
 import jakarta.persistence.LockModeType;
+
 import java.time.*;
 import java.util.*;
+
 public class TrainerService {
  static void require(boolean ok,String msg){if(!ok)throw new BusinessRuleException(msg);}
  static Trainer lock(Session s,Long id){Trainer t=s.find(Trainer.class,id,LockModeType.PESSIMISTIC_WRITE);require(t!=null,"Trainer not found.");return t;}
