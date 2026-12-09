@@ -145,6 +145,13 @@ public class RoomBookingService {
                         "This booking is already cancelled.");
             }
 
+            Long classes = session.createQuery("select count(c) from GroupClass c where c.roomBooking.id = :id", Long.class)
+                    .setParameter("id", bookingId).getSingleResult();
+            Long sessions = session.createQuery("select count(p) from PTSession p where p.roomBooking.id = :id", Long.class)
+                    .setParameter("id", bookingId).getSingleResult();
+            if (classes + sessions > 0) {
+                throw new BusinessRuleException("Cancel this reservation through the class or PT menu.");
+            }
             booking.setStatus(BookingStatus.CANCELLED);
         });
     }

@@ -172,7 +172,10 @@ public class MemberMenu {
         List<GroupClass> upcoming = dashboard.getUpcomingClasses(memberId);
         System.out.println("  Upcoming classes: " + (upcoming.isEmpty() ? "none" : ""));
         upcoming.forEach(c -> System.out.println("    " + c));
-        System.out.println("  Upcoming PT sessions: (added once PTSession exists)");
+        //System.out.println("  Upcoming PT sessions: (added once PTSession exists)");
+        List<String> pt = dashboard.getUpcomingPtSessions(memberId);
+        System.out.println("  Upcoming PT sessions: " + (pt.isEmpty() ? "none" : ""));
+        pt.forEach(s -> System.out.println("    " + s));
     }
 
     // ---------- Group classes ----------
