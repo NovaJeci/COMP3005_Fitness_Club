@@ -23,7 +23,10 @@ public class DbSetup {
                 """).executeUpdate();
             session.createNativeMutationQuery("DROP TRIGGER IF EXISTS room_overlap_guard ON room_booking").executeUpdate();
             session.createNativeMutationQuery("CREATE TRIGGER room_overlap_guard BEFORE INSERT OR UPDATE ON room_booking FOR EACH ROW EXECUTE FUNCTION prevent_room_overlap()").executeUpdate();
-            // Person C adds the lower(name) index here.
+            // Person C: expression and scheduling indexes.
+            session.createNativeMutationQuery("CREATE INDEX IF NOT EXISTS idx_member_lower_first_name ON member (LOWER(first_name) text_pattern_ops)").executeUpdate();
+            session.createNativeMutationQuery("CREATE INDEX IF NOT EXISTS idx_member_lower_last_name ON member (LOWER(last_name) text_pattern_ops)").executeUpdate();
+            session.createNativeMutationQuery("CREATE INDEX IF NOT EXISTS idx_room_booking_lookup ON room_booking (room_id, status, start_time, end_time)").executeUpdate();
             return null;
         });
     }

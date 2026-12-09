@@ -9,6 +9,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import services.RoomBookingService;
+import services.ClassManagementService;
+import services.TrainerService;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 
@@ -23,6 +25,9 @@ public class AdminMenu {
 
     private final RoomBookingService roomBooking =
             new RoomBookingService();
+
+    private final ClassManagementService classes = new ClassManagementService();
+    private final TrainerService trainers = new TrainerService();
 
     public AdminMenu(Input in) {
         this.in = in;
@@ -62,14 +67,16 @@ public class AdminMenu {
             System.out.println("1. Equipment Maintenance");
             System.out.println("2. Billing and Payments");
             System.out.println("3. Room Booking");
+            System.out.println("4. Class Management");
             System.out.println("0. Return to Main Menu");
 
-            int choice = in.choice("Choose: ", 0, 3);
+            int choice = in.choice("Choose: ", 0, 4);
 
             switch (choice) {
                 case 1 -> maintenanceMenu(adminId);
                 case 2 -> billingMenu(adminId);
                 case 3 -> roomBookingMenu();
+                case 4 -> classManagementMenu();
                 case 0 -> running = false;
             }
         }
@@ -527,4 +534,56 @@ public class AdminMenu {
     }
 
 
+    private void classManagementMenu() {
+        while (true) {
+            System.out.println("\n=== Class Management ===");
+            System.out.println("1. View Classes");
+            System.out.println("2. Create Class");
+            System.out.println("3. Update Name and Capacity");
+            System.out.println("4. Reschedule Class");
+            System.out.println("5. Cancel Class");
+            System.out.println("0. Back");
+            int choice = in.choice("Choose: ", 0, 5);
+            try {
+                switch (choice) {
+                    case 0 -> { return; }
+                    case 1 -> classes.list().forEach(System.out::println);
+                    case 2 -> {
+                        trainers.trainers().forEach(System.out::println);
+                        Long trainer = readId("Trainer ID: ");
+                        showRooms();
+                        Long room = readId("Room ID: ");
+                        String name = in.text("Class name: ");
+                        int capacity = in.choice("Capacity: ", 1, 100000);
+                        LocalDateTime start = readDateTime("Start (yyyy-mm-dd HH:mm): ");
+                        LocalDateTime end = readDateTime("End (yyyy-mm-dd HH:mm): ");
+                        System.out.println("Class created: " + classes.create(name, capacity, trainer, room, start, end));
+                    }
+                    case 3 -> {
+                        classes.list().forEach(System.out::println);
+                        Long id = readId("Class ID: ");
+                        classes.updateDetails(id, in.text("New name: "), in.choice("New capacity: ", 1, 100000));
+                        System.out.println("Class updated.");
+                    }
+                    case 4 -> {
+                        classes.list().forEach(System.out::println);
+                        Long id = readId("Class ID: ");
+                        showRooms();
+                        Long room = readId("New room ID: ");
+                        LocalDateTime start = readDateTime("New start (yyyy-mm-dd HH:mm): ");
+                        LocalDateTime end = readDateTime("New end (yyyy-mm-dd HH:mm): ");
+                        classes.reschedule(id, room, start, end);
+                        System.out.println("Class rescheduled.");
+                    }
+                    case 5 -> {
+                        classes.list().forEach(System.out::println);
+                        classes.cancel(readId("Class ID: "));
+                        System.out.println("Class and room reservation cancelled.");
+                    }
+                }
+            } catch (BusinessRuleException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
 }

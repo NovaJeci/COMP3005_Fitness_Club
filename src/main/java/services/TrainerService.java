@@ -18,10 +18,15 @@ public class TrainerService {
    for(var a:all){if(a.getId().equals(windowId)){existing=a;continue;}require(!a.overlaps(day,date,start,end),"Availability overlaps another window.");}
    require(windowId==null||existing!=null,"Availability not found.");
    if(existing==null){existing=new TrainerAvailability(t,day,date,start,end);s.persist(existing);}else existing.change(day,date,start,end);
+   for (var c : s.createQuery("from GroupClass c where c.trainer.id=:id and c.status=:status and c.roomBooking.startTime>:now", GroupClass.class)
+           .setParameter("id", id).setParameter("status", ClassStatus.SCHEDULED).setParameter("now", LocalDateTime.now()).list()) {
+       require(windows(s,id).stream().anyMatch(a -> a.covers(c.getStartTime(), c.getEndTime())),
+               "Change would invalidate an existing class.");
+   }
    for(var p:PTService.sessions(s,id,true)){var b=p.getRoomBooking();if(b.getStatus()==BookingStatus.SCHEDULED&&b.getStartTime().isAfter(LocalDateTime.now()))require(windows(s,id).stream().anyMatch(a->a.covers(b.getStartTime(),b.getEndTime())),"Change would invalidate an existing PT session.");}
   });
  }
- public List<String> schedule(Long id){return Tx.execute(s->{List<String> out=new ArrayList<>();for(var p:PTService.sessions(s,id,true))out.add(PTService.describe(p));if(hasClassTrainer(s)) for(var c:s.createQuery("from GroupClass c where c.trainer.id=:id order by c.startTime",GroupClass.class).setParameter("id",id).list())out.add("Class #"+c.getId()+" | "+c.getName()+" | "+c.getStartTime()+" - "+c.getEndTime()+" | "+c.getStatus());return out;});}
+ public List<String> schedule(Long id){return Tx.execute(s->{List<String> out=new ArrayList<>();for(var p:PTService.sessions(s,id,true))out.add(PTService.describe(p));if(hasClassTrainer(s)) for(var c:s.createQuery("from GroupClass c where c.trainer.id=:id order by c.roomBooking.startTime",GroupClass.class).setParameter("id",id).list())out.add("Class #"+c.getId()+" | "+c.getName()+" | "+c.getStartTime()+" - "+c.getEndTime()+" | "+c.getStatus());return out;});}
  static boolean hasClassTrainer(Session s){return s.getSessionFactory().getMetamodel().entity(GroupClass.class).getAttributes().stream().anyMatch(a->a.getName().equals("trainer"));}
  public List<String> lookup(Long id,String name){return Tx.execute(s->{List<String> out=new ArrayList<>();for(var m:s.createQuery("select distinct p.member from PTSession p where p.trainer.id=:id and p.status=:status and p.roomBooking.status=:status and lower(concat(concat(p.member.firstName,' '),p.member.lastName)) like :name",Member.class).setParameter("id",id).setParameter("status",BookingStatus.SCHEDULED).setParameter("name","%"+name.toLowerCase(Locale.ROOT)+"%").list()){
  out.add(m.getFirstName()+" "+m.getLastName());for(var g:s.createQuery("from FitnessGoal g where g.member.id=:id and g.status=:status",FitnessGoal.class).setParameter("id",m.getId()).setParameter("status",GoalStatus.ACTIVE).list())out.add("  Goal: "+g.getMetricType()+" "+g.getTargetValue());

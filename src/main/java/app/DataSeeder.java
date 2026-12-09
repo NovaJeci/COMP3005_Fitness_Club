@@ -8,6 +8,11 @@ import models.MetricType;
 import util.Tx;
 import models.GroupClass;
 import models.ClassRegistration;
+import models.Room;
+import models.RoomBooking;
+import models.Trainer;
+import models.TrainerAvailability;
+import java.time.LocalTime;
 
 import org.hibernate.Session;
 
@@ -157,15 +162,21 @@ public final class DataSeeder {
         Tx.run(session -> {
             Long n = session.createQuery("select count(c) from GroupClass c", Long.class).getSingleResult();
             if (n > 0) return;
-            GroupClass yoga = new GroupClass("Morning Yoga",
-                    LocalDateTime.of(2026, 11, 20, 9, 0), LocalDateTime.of(2026, 11, 20, 10, 0), 10);
-            GroupClass hiit = new GroupClass("HIIT Blast",
-                    LocalDateTime.of(2026, 11, 27, 18, 0), LocalDateTime.of(2026, 11, 27, 19, 0), 10);
-            GroupClass spin = new GroupClass("Spin Class",
-                    LocalDateTime.of(2026, 12, 10, 18, 0), LocalDateTime.of(2026, 12, 10, 19, 0), 2); // tiny, to demo "full"
-            GroupClass pilates = new GroupClass("Pilates",
-                    LocalDateTime.of(2026, 12, 12, 10, 0), LocalDateTime.of(2026, 12, 12, 11, 0), 12);
-            List.of(yoga, hiit, spin, pilates).forEach(session::persist);
+            Trainer trainer = session.createQuery("from Trainer t where t.email = :email", Trainer.class)
+                    .setParameter("email", "jamie@fitnessclub.example").getSingleResult();
+            Room room = session.createQuery("from Room r where r.name = :name", Room.class)
+                    .setParameter("name", "Main Gym").getSingleResult();
+            if (session.createQuery("select count(a) from TrainerAvailability a where a.trainer = :t", Long.class)
+                    .setParameter("t", trainer).getSingleResult() == 0) {
+                for (int day = 1; day <= 7; day++) {
+                    session.persist(new TrainerAvailability(trainer, day, null, LocalTime.of(8,0), LocalTime.of(20,0)));
+                }
+            }
+            LocalDate today = LocalDate.now();
+            GroupClass yoga = seedClass(session, trainer, room, "Morning Yoga", today.minusDays(18).atTime(9,0), 10);
+            GroupClass hiit = seedClass(session, trainer, room, "HIIT Blast", today.minusDays(11).atTime(18,0), 10);
+            GroupClass spin = seedClass(session, trainer, room, "Spin Class", today.plusDays(2).atTime(18,0), 2);
+            GroupClass pilates = seedClass(session, trainer, room, "Pilates", today.plusDays(4).atTime(10,0), 12);
 
             register(session, "aisha.khan@example.com", yoga);
             register(session, "daniel.chen@example.com", yoga);
@@ -173,6 +184,15 @@ public final class DataSeeder {
             register(session, "maya.patel@example.com", spin);
             register(session, "ethan.wilson@example.com", spin);   // Spin is now full
         });
+    }
+
+    private static GroupClass seedClass(Session session, Trainer trainer, Room room, String name,
+                                        LocalDateTime start, int capacity) {
+        RoomBooking booking = new RoomBooking(room, start, start.plusHours(1));
+        session.persist(booking);
+        GroupClass groupClass = new GroupClass(name, capacity, trainer, booking);
+        session.persist(groupClass);
+        return groupClass;
     }
 
     private static void register(Session session, String email, GroupClass c) {

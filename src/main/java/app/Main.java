@@ -22,9 +22,10 @@ public class Main {
 
             System.out.println("Seeding data...");
             DataSeeder.seedMemberData();
-            DataSeeder.seedClassData();
             AdminDataSeeder.seedFacilities();
             TrainerDataSeeder.seed();
+            DataSeeder.seedClassData();
+            DemoDataSeeder.seed();
             System.out.println("Seed data complete.");
 
             boolean running = true;

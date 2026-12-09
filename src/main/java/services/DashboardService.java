@@ -5,6 +5,7 @@ import util.Tx;
 import java.util.List;
 
 import models.GroupClass;
+import models.ClassStatus;
 import java.time.LocalDateTime;
 
 import models.PTSession;
@@ -23,17 +24,19 @@ public class DashboardService {
     public long getPastClassCount(Long memberId) {
         return Tx.execute(session -> session.createQuery(
                         "select count(r) from ClassRegistration r "
-                                + "where r.member.id = :id and r.groupClass.endTime < :now", Long.class)
-                .setParameter("id", memberId).setParameter("now", LocalDateTime.now())
+                                + "where r.member.id = :id and r.groupClass.status = :classStatus and r.groupClass.roomBooking.status = :bookingStatus and r.groupClass.roomBooking.endTime < :now", Long.class)
+                .setParameter("id", memberId).setParameter("classStatus", ClassStatus.SCHEDULED)
+                .setParameter("bookingStatus", BookingStatus.SCHEDULED).setParameter("now", LocalDateTime.now())
                 .getSingleResult());
     }
 
     public List<GroupClass> getUpcomingClasses(Long memberId) {
         return Tx.execute(session -> session.createQuery(
                         "select r.groupClass from ClassRegistration r "
-                                + "where r.member.id = :id and r.groupClass.startTime > :now "
-                                + "order by r.groupClass.startTime", GroupClass.class)
-                .setParameter("id", memberId).setParameter("now", LocalDateTime.now())
+                                + "where r.member.id = :id and r.groupClass.status = :classStatus and r.groupClass.roomBooking.status = :bookingStatus and r.groupClass.roomBooking.startTime > :now "
+                                + "order by r.groupClass.roomBooking.startTime", GroupClass.class)
+                .setParameter("id", memberId).setParameter("classStatus", ClassStatus.SCHEDULED)
+                .setParameter("bookingStatus", BookingStatus.SCHEDULED).setParameter("now", LocalDateTime.now())
                 .getResultList());
     }
 
