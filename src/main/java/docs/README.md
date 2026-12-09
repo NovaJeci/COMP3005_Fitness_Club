@@ -10,7 +10,7 @@ A console-based database application for managing a fitness club. The system use
 
 - Part 1: [https://youtu.be/6zjsC-VcVq4](https://youtu.be/6zjsC-VcVq4)
 - Part 2: PASTE_LINK_HERE
-- Part 3: PASTE_LINK_HERE
+- Part 3: https://youtu.be/A58ouyANUTU
 
 All parts are unlisted on YouTube and viewable without signing in.
 
